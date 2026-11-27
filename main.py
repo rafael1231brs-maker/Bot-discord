@@ -234,7 +234,7 @@ def finalize_match(mid, win):
         db.execute("UPDATE users SET wins = wins + 1 WHERE id=?", (uid,))
     for uid in team_members(mid, lose):
         db.execute("UPDATE users SET losses = losses + 1 WHERE id=?", (uid,))
-    set_setting("cofre", setting("cofre") + http://requirements.txthttp://requirements.txthttp://requirements.txthttp://requirements.txttaxa + resto)
+    set_setting("cofre", setting("cofre") + taxa + resto)
     db.execute("UPDATE matches SET status='finalizada', winner=?, fee=? WHERE id=?", (win, taxa, mid))
     db.commit()
     return premio
