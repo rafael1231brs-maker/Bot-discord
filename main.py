@@ -6,7 +6,7 @@ from discord import app_commands
 from discord.ext import commands
 
 # ================= CONFIG =================
-TOKEN = ("MTU3NTkzNDUzNzM0MTM0NTg3Mg.GR-kQm.Pmwhtm9HdKkaX5lswx96mIj3-1mRV_pIl-uOiI")
+TOKEN = ("MTU3NTkzNDUzNzM0MTM0NTg3Mg.GMMH4D.ZrtJxbx7FnvUBoxZySho5zdRSdLIQc1jWz1eS4")
 CARGO_MEDIADOR = "Mediador"
 CATEGORIA_PARTIDAS = "🔥 Apostados"
 CATEGORIA_TICKETS = "🎫 Tickets"
