@@ -6,7 +6,7 @@ from discord import app_commands
 from discord.ext import commands
 
 
-TOKEN = os.getenv("MTU3NTkzNDUzNzM0MTM0NTg3Mg.GMMH4D.ZrtJxbx7FnvUBoxZySho5zdRSdLIQc1jWz1eS4")
+TOKEN = os.getenv("DISCORD_TOKEN")
 CARGO_MEDIADOR = "Mediador"
 CATEGORIA_PARTIDAS = "🔥 Apostados"
 CATEGORIA_TICKETS = "🎫 Tickets"
