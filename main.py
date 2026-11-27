@@ -510,7 +510,10 @@ class TicketCloseView(discord.ui.View):
 # ================= BOT =================
 class Bot(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix="!", intents=discord.Intents.default())
+        intents = discord.Intents.default()
+intents.message_content = True
+intents.members = True
+super().__init__(command_prefix="!", intents=intents)
 
     async def setup_hook(self):
         self.add_view(TicketPanelView())
