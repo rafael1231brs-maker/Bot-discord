@@ -394,11 +394,11 @@ class MatchView(discord.ui.View):
     def __init__(self, mid):
         super().__init__(timeout=None)
         self.mid = mid
-        for label, team, style in (("Entrar Time A", "A", discord.ButtonStyle.primary),
-                                   ("Entrar Time B", "B", discord.ButtonStyle.danger)):
-            b = discord.ui.Button(label=label, style=style, custom_id=f"ap:{mid}:{team
-        sair.callback = self.leave
-        self.add_item(sair)
+                for label, team, style in (("Entrar no time 1", 1, discord.ButtonStyle.primary),
+                                   ("Entrar no time 2", 2, discord.ButtonStyle.danger)):
+            b = discord.ui.Button(label=label, style=style, custom_id=f"ap:{mid}:{team}")
+            b.callback = self.entrar_time
+            self.add_item(b)
 
     def make_join(self, team):
         async def callback(interaction: discord.Interaction):
