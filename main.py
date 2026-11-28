@@ -391,7 +391,7 @@ if invalidos:
             return await interaction.followup.send(
                 "⚠️ Removidos da fila por falta de saldo: " + " ".join(f"<@{u}>" for u in invalidos))
 
-        cur = db.execute("INSERT INTO matches(creator, value, size, status) VALUES(?,?,?, 'em_andamento')",
+cur = db.execute("INSERT INTO matches(creator, value, size, status) VALUES(?,?,?, 'em_andamento')",
                          (ids[0], q["value"], q["size"]))
         mid = cur.lastrowid
         for i, u in enumerate(ids):
