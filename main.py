@@ -391,10 +391,14 @@ if invalidos:
 class MatchView(discord.ui.View):
     """Apostado manual (/apostado) com escolha de time."""
 
-    def __init__(self, mid):
-        super().__init__(timeout=None)
+        def __init__(self, mid, message=None):
         self.mid = mid
-                for label, team, style in (("Entrar no time 1", 1, discord.ButtonStyle.primary),
+        self.message = message
+        super().__init__(timeout=None)
+        sair = discord.ui.Button(label="Sair", style=discord.ButtonStyle.secondary, custom_id=f"sair:{mid}")
+        sair.callback = self.sair_partida
+        self.add_item(sair)
+        for label, team, style in (("Entrar no time 1", 1, discord.ButtonStyle.primary),
                                    ("Entrar no time 2", 2, discord.ButtonStyle.danger)):
             b = discord.ui.Button(label=label, style=style, custom_id=f"ap:{mid}:{team}")
             b.callback = self.entrar_time
