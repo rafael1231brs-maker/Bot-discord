@@ -582,6 +582,31 @@ async def cancelar(interaction: discord.Interaction, partida: int):
 
 
 # ================= COMANDOS: ADMIN =================
+class FilaNormalView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.fila = []
+
+    @discord.ui.button(label="Entrar na Fila", style=discord.ButtonStyle.green, custom_id="fila_entrar")
+    async def entrar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id in self.fila:
+            await interaction.response.send_message("Você já está na fila!", ephemeral=True)
+            return
+        self.fila.append(interaction.user.id)
+        await interaction.response.send_message(f"Você entrou na fila! ({len(self.fila)}/10)", ephemeral=True)
+
+    @discord.ui.button(label="Sair da Fila", style=discord.ButtonStyle.red, custom_id="fila_sair")
+    async def sair(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id in self.fila:
+            self.fila.remove(interaction.user.id)
+        await interaction.response.send_message(f"Você saiu da fila! ({len(self.fila)}/10)", ephemeral=True)
+
+@bot.tree.command(name="painel_fila", description="Painel da fila normal")
+@app_commands.checks.has_permissions(administrator=True)
+async def painel_fila(interaction: discord.Interaction):
+    embed = discord.Embed(title="🎮 Painel - Fila Normal", description="Clique para entrar na fila!", color=discord.Color.green())
+    await interaction.response.send_message(embed=embed, view=FilaNormalView())
+
 
 @bot.tree.command(name="painel_ticket", description="(Admin) Criar painel de tickets de suporte")
 @app_commands.default_permissions(administrator=True)
