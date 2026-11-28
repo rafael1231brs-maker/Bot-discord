@@ -394,9 +394,9 @@ if invalidos:
 cur = db.execute("INSERT INTO matches(creator, value, size, status) VALUES(?,?,?, 'em_andamento')",
                          (ids[0], q["value"], q["size"]))
 mid = cur.lastrowid
-for i, u in enumerate(ids):
-            add_balance(u, -q["value"])
-            db.execute("INSERT INTO players VALUES(?,?,?)", (mid, u, "A" if i % 2 == 0 else "B"))
+    for i, u in enumerate(ids):
+        add_balance(u, -q["value"])
+        db.execute("INSERT INTO matches_players VALUES (?,?,?,?)", (mid, u, i, 0))
     db.execute("DELETE FROM queue_players WHERE panel_id=?", (pid,))
     db.commit()
 
