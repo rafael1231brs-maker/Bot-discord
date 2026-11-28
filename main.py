@@ -391,7 +391,7 @@ if invalidos:
 class MatchView(discord.ui.View):
     """Apostado manual (/apostado) com escolha de time."""
 
-        def __init__(self, mid, message=None):
+    def __init__(self, mid, message=None):
         self.mid = mid
         self.message = message
         super().__init__(timeout=None)
