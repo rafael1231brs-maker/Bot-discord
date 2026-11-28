@@ -374,8 +374,14 @@ class QueueView(discord.ui.View):
             "SELECT user_id FROM queue_players WHERE panel_id=? ORDER BY rowid", (pid,)).fetchall()]
         if len(ids) < need:
             return await interaction.response.edit_message(
-                embed=build_panel_embed(pid, interaction.guild), view=self)
-
+         
+               embed=build_panel_embed(pid, interaction.guild), view=self
+if len(ids) < need:
+    return await interaction.response.edit_message(...)
+            mediador = pegar_proximo_mediador()
+if not mediador:
+    return await interaction.response.send_message("⚠️ Nenhum mediador disponível no momento!", ephemeral=True)
+                
         ids = ids[:need]
         invalidos = [u for u in ids if balance(u) < q["value"]]
         if invalidos:
@@ -733,5 +739,30 @@ async def configurar_pix(interaction: discord.Interaction):
 async def on_ready():
     await bot.tree.sync()
     print(f"✅ Online como {bot.user}")
+
+# ===== FILA DE MEDIADORES DE PLANTÃO =====
+db.execute("CREATE TABLE IF NOT EXISTS fila_mediadores (user_id INTEGER PRIMARY KEY, nome TEXT)")
+
+def pegar_proximo_mediador():
+    row = db.execute("SELECT user_id, nome FROM fila_mediadores ORDER BY rowid ASC LIMIT 1").fetchone()
+    if not row:
+        return None
+    db.execute("DELETE FROM fila_mediadores WHERE user_id = ?", (row[0],))
+    db.commit()
+    return {"id": row[0], "nome": row[1]}
+
+@bot.tree.command(name="entrar_fila_mediador", description="Entrar na fila de mediadores de plantão")
+async def entrar_fila_mediador(interaction: discord.Interaction):
+    if db.execute("SELECT 1 FROM fila_mediadores WHERE user_id = ?", (interaction.user.id,)).fetchone():
+        return await interaction.response.send_message("Você já está na fila de mediadores!", ephemeral=True)
+    db.execute("INSERT INTO fila_mediadores VALUES (?, ?)", (interaction.user.id, interaction.user.display_name))
+    db.commit()
+    await interaction.response.send_message("✅ Você entrou na fila de mediadores! Quando uma partida encher, você será chamado automaticamente.", ephemeral=True)
+
+@bot.tree.command(name="sair_fila_mediador", description="Sair da fila de mediadores")
+async def sair_fila_mediador(interaction: discord.Interaction):
+    db.execute("DELETE FROM fila_mediadores WHERE user_id = ?", (interaction.user.id,))
+    db.commit()
+    await interaction.response.send_message("Você saiu da fila de mediadores.", ephemeral=True)
 
 bot.run(TOKEN)
