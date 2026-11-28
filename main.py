@@ -620,7 +620,7 @@ class FilaNormalView(discord.ui.View):
 ])
 @app_commands.checks.has_permissions(administrator=True)
 async def painel_fila(interaction: discord.Interaction, preco: int, modo: app_commands.Choice[str]):
-    max_jogadores = {"1v1": 2, "2v2": 4, "3v3": 6, "4v4": 8}[modo.value]
+    max_jogadores = {"1v1": 2, "2v2": 2, "3v3": 2, "4v4": 2}[modo.value]
     embed = discord.Embed(
         title="🎮 PAINEL - FILA NORMAL",
         description=f"**💰 Preço:** R$ {preco}\n**⚔️ Modo:** {modo.value}\n**👥 Vagas:** {max_jogadores}\n\nClique no botão para entrar!",
