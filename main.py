@@ -397,8 +397,8 @@ mid = cur.lastrowid
 for i, u in enumerate(ids):
             add_balance(u, -q["value"])
             db.execute("INSERT INTO players VALUES(?,?,?)", (mid, u, "A" if i % 2 == 0 else "B"))
-        db.execute("DELETE FROM queue_players WHERE panel_id=?", (pid,))
-        db.commit()
+    db.execute("DELETE FROM queue_players WHERE panel_id=?", (pid,))
+    db.commit()
 
         await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
         ch = await abrir_canal_partida(interaction.guild, mid)
