@@ -372,10 +372,6 @@ class QueueView(discord.ui.View):
         need = q["size"] * 2
         ids = [r[0] for r in db.execute(
             "SELECT user_id FROM queue_players WHERE panel_id=? ORDER BY rowid", (pid,)).fetchall()]
-        if len(ids) < need:
-            return await interaction.response.edit_message(
-         
-               embed=build_panel_embed(pid, interaction.guild), view=self
 if len(ids) < need:
     return await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
 
