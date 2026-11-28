@@ -600,11 +600,13 @@ class FilaNormalView(discord.ui.View):
             await interaction.response.send_message("Você já está na fila!", ephemeral=True)
             return
         self.fila.append(interaction.user.id)
-        await interaction.response.send_message(f"✅ Você entrou! ({len(self.fila)}/{self.max_jogadores}) - {self.modo} - R$ {self.preco}", ephemeral=True)
         if len(self.fila) >= self.max_jogadores:
-            await interaction.channel.send(f"🔥 Fila cheia! {self.modo} - R$ {self.preco} - <@{'> <@'.join([str(x) for x in self.fila])}>")
-
-    @discord.ui.button(label="Sair da Fila", style=discord.ButtonStyle.red, custom_id="fila_sair", emoji="❌")
+            guild = interaction.guild
+            canal = await guild.create_text_channel(f"🎮-partida-{self.modo}-{interaction.user.name}")
+            membros = " ".join([f"<@{uid}>" for uid in self.fila])
+            await canal.send(f"🎮 **Fila {self.modo} cheia!**\n{membros}\nTicket aberto, boa partida!")
+            self.fila.clear()
+        await interaction.response.send_message(f"✅ Você entrou! ({len(self.fila)}/{self.max_jogadores}) - {self.modo} - R$ {self.preco}", ephemeral=True)
     async def sair(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.user.id in self.fila:
             self.fila.remove(interaction.user.id)
