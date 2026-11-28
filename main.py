@@ -387,22 +387,6 @@ if invalidos:
                 db.execute("DELETE FROM queue_players WHERE panel_id=? AND user_id=?", (pid, u))
             db.commit()
             await interaction.response.edit_message(
-                embed=build_panel_embed(pid, interaction.guild), view=self)
-            return await interaction.followup.send(
-                "⚠️ Removidos da fila por falta de saldo: " + " ".join(f"<@{u}>" for u in invalidos))
-
-cur = db.execute("INSERT INTO matches(creator, value, size, status) VALUES(?,?,?, 'em_andamento')",
-                         (ids[0], q["value"], q["size"]))
-mid = cur.lastrowid
-
-    async def leave(self, interaction: discord.Interaction):
-        pid, uid = self.pid, interaction.user.id
-        if not db.execute("SELECT 1 FROM queue_players WHERE panel_id=? AND user_id=?", (pid, uid)).fetchone():
-            return await interaction.response.send_message("❌ Você não está nessa fila.", ephemeral=True)
-        db.execute("DELETE FROM queue_players WHERE panel_id=? AND user_id=?", (pid, uid))
-        db.commit()
-        await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
-
 
 class MatchView(discord.ui.View):
     """Apostado manual (/apostado) com escolha de time."""
