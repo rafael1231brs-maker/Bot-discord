@@ -771,5 +771,34 @@ async def sair_fila_mediador(interaction: discord.Interaction):
     db.execute("DELETE FROM fila_mediadores WHERE user_id = ?", (interaction.user.id,))
     db.commit()
     await interaction.response.send_message("Você saiu da fila de mediadores.", ephemeral=True)
+@bot.tree.command(name="vencedor", description="Definir o vencedor da partida")
+async def vencedor(interaction: discord.Interaction, jogador: discord.Member):
+    if "partida-" not in interaction.channel.name:
+        await interaction.response.send_message("❌ Use isso dentro do ticket da partida!", ephemeral=True)
+        return
+    await interaction.response.send_message(f"🏆 **VENCEDOR:** {jogador.mention}\nParabéns! 👑")
+
+@bot.tree.command(name="perdedor", description="Definir o perdedor da partida")
+async def perdedor(interaction: discord.Interaction, jogador: discord.Member):
+    if "partida-" not in interaction.channel.name:
+        await interaction.response.send_message("❌ Use isso dentro do ticket da partida!", ephemeral=True)
+        return
+    await interaction.response.send_message(f"💔 **PERDEDOR:** {jogador.mention}\nBoa, na próxima você ganha!")
+
+@bot.tree.command(name="empate", description="Definir que a partida deu empate")
+async def empate(interaction: discord.Interaction):
+    if "partida-" not in interaction.channel.name:
+        await interaction.response.send_message("❌ Use isso dentro do ticket da partida!", ephemeral=True)
+        return
+    await interaction.response.send_message(f"🤝 **EMPATE!**\nNinguém ganhou, ninguém perdeu. Jogo equilibrado!")
+
+@bot.tree.command(name="finalizar", description="Finalizar e fechar o ticket da partida")
+async def finalizar(interaction: discord.Interaction):
+    if "partida-" not in interaction.channel.name:
+        await interaction.response.send_message("❌ Use isso dentro do ticket da partida!", ephemeral=True)
+        return
+    await interaction.response.send_message("✅ Partida finalizada! Fechando ticket em 5 segundos...")
+    await asyncio.sleep(5)
+    await interaction.channel.delete()
 
 bot.run(TOKEN)
