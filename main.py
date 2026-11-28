@@ -1,9 +1,22 @@
 import os
+import json
 import asyncio
 import sqlite3
 import discord
 from discord import app_commands
 from discord.ext import commands
+
+ARQUIVO_PIX = "pix_config.json"
+
+def carregar_pix():
+    if os.path.exists(ARQUIVO_PIX):
+        with open(ARQUIVO_PIX, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+def salvar_pix(dados):
+    with open(ARQUIVO_PIX, "w", encoding="utf-8") as f:
+        json.dump(dados, f, indent=4, ensure_ascii=False)
 
 
 TOKEN = os.getenv("DISCORD_TOKEN")
@@ -690,7 +703,32 @@ async def taxa(interaction: discord.Interaction, porcentagem: app_commands.Range
 async def cofre(interaction: discord.Interaction):
     await interaction.response.send_message(f"🏦 Cofre: `{setting('cofre')}` moedas.", ephemeral=True)
 
+class PixModal(discord.ui.Modal, title="Configurar Pix"):
+    nome = discord.ui.TextInput(label="Nome do titular", placeholder="Ex: Rafael Barbosa", max_length=100, required=True)
+    chave = discord.ui.TextInput(label="Chave Pix", placeholder="CPF, telefone, email ou chave aleatória", max_length=200, required=True)
+    tipo = discord.ui.TextInput(label="Tipo da chave", placeholder="CPF / Telefone / Email / Aleatória", max_length=20, required=True)
+    banco = discord.ui.TextInput(label="Banco / Instituição", placeholder="Ex: Nubank, PicPay...", max_length=50, required=False)
 
+    async def on_submit(self, interaction: discord.Interaction):
+        dados = carregar_pix()
+        dados[str(interaction.user.id)] = {
+            "nome": self.nome.value,
+            "chave": self.chave.value,
+            "tipo": self.tipo.value,
+            "banco": self.banco.value,
+            "mediador": str(interaction.user)
+        }
+        salvar_pix(dados)
+        await interaction.response.send_message("✅ Seu Pix foi salvo! Agora quando você aceitar uma fila, ele vai ser enviado automático.", ephemeral=True)
+
+@bot.tree.command(name="configurar_pix", description="Configurar o Pix do servidor (só Mediador)")
+async def configurar_pix(interaction: discord.Interaction):
+    cargos = [c.name.lower() for c in interaction.user.roles]
+    if "mediador" not in cargos and not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Só **Mediador** pode usar!", ephemeral=True)
+        return
+    await interaction.response.send_modal(PixModal())
+    
 @bot.event
 async def on_ready():
     await bot.tree.sync()
