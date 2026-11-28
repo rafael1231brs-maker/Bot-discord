@@ -377,12 +377,14 @@ class QueueView(discord.ui.View):
          
                embed=build_panel_embed(pid, interaction.guild), view=self
 if len(ids) < need:
-    return await interaction.response.edit_message(...)
-            mediador = pegar_proximo_mediador()
+    return await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
+
+mediador = pegar_proximo_mediador()
 if not mediador:
     return await interaction.response.send_message("⚠️ Nenhum mediador disponível no momento!", ephemeral=True)
-                
-        ids = ids[:need]
+
+ids = ids[:need]
+
         invalidos = [u for u in ids if balance(u) < q["value"]]
         if invalidos:
             for u in invalidos:
