@@ -342,52 +342,6 @@ class ControlView(discord.ui.View):
         return cb
 
 
-class QueueView(discord.ui.View):
-    """Painel de fila."""
-
-    def __init__(self, pid):
-        super().__init__(timeout=None)
-        self.pid = pid
-        j = discord.ui.Button(label="Entrar na fila", emoji="✅", style=discord.ButtonStyle.success,
-                              custom_id=f"q:{pid}:join")
-        l = discord.ui.Button(label="Sair da fila", emoji="❌", style=discord.ButtonStyle.danger,
-                              custom_id=f"q:{pid}:leave")
-        j.callback, l.callback = self.join, self.leave
-        self.add_item(j)
-        self.add_item(l)
-
-    async def join(self, interaction: discord.Interaction):
-        pid, uid = self.pid, interaction.user.id
-        q = db.execute("SELECT * FROM queues WHERE id=?", (pid,)).fetchone()
-        if not q:
-            return await interaction.response.send_message("❌ Fila não existe mais.", ephemeral=True)
-        if db.execute("SELECT 1 FROM queue_players WHERE user_id=?", (uid,)).fetchone():
-            return await interaction.response.send_message("❌ Você já está em uma fila.", ephemeral=True)
-        if balance(uid) < q["value"]:
-            return await interaction.response.send_message(
-                f"❌ Saldo insuficiente. Você tem `{balance(uid)}` moedas.", ephemeral=True)
-        db.execute("INSERT INTO queue_players(panel_id, user_id) VALUES(?,?)", (pid, uid))
-        db.commit()
-
-        need = q["size"] * 2
-        ids = [r[0] for r in db.execute(
-            "SELECT user_id FROM queue_players WHERE panel_id=? ORDER BY rowid", (pid,)).fetchall()]
-if len(ids) < need:
-    return await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
-
-mediador = pegar_proximo_mediador()
-if not mediador:
-    return await interaction.response.send_message("⚠️ Nenhum mediador disponível no momento!", ephemeral=True)
-
-ids = ids[:need]
-
-invalidos = [u for u in ids if balance(u) < q["value"]]
-if invalidos:
-            for u in invalidos:
-                db.execute("DELETE FROM queue_players WHERE panel_id=? AND user_id=?", (pid, u))
-            db.commit()
-        
-
 class MatchView(discord.ui.View):
     """Apostado manual (/apostado) com escolha de time."""
 
