@@ -583,29 +583,46 @@ async def cancelar(interaction: discord.Interaction, partida: int):
 
 # ================= COMANDOS: ADMIN =================
 class FilaNormalView(discord.ui.View):
-    def __init__(self):
+    def __init__(self, preco: int, modo: str, max_jogadores: int):
         super().__init__(timeout=None)
+        self.preco = preco
+        self.modo = modo
+        self.max_jogadores = max_jogadores
         self.fila = []
 
-    @discord.ui.button(label="Entrar na Fila", style=discord.ButtonStyle.green, custom_id="fila_entrar")
+    @discord.ui.button(label="Entrar na Fila", style=discord.ButtonStyle.green, custom_id="fila_entrar", emoji="🎮")
     async def entrar(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.user.id in self.fila:
             await interaction.response.send_message("Você já está na fila!", ephemeral=True)
             return
         self.fila.append(interaction.user.id)
-        await interaction.response.send_message(f"Você entrou na fila! ({len(self.fila)}/10)", ephemeral=True)
+        await interaction.response.send_message(f"✅ Você entrou! ({len(self.fila)}/{self.max_jogadores}) - {self.modo} - R$ {self.preco}", ephemeral=True)
+        if len(self.fila) >= self.max_jogadores:
+            await interaction.channel.send(f"🔥 Fila cheia! {self.modo} - R$ {self.preco} - <@{'> <@'.join([str(x) for x in self.fila])}>")
 
-    @discord.ui.button(label="Sair da Fila", style=discord.ButtonStyle.red, custom_id="fila_sair")
+    @discord.ui.button(label="Sair da Fila", style=discord.ButtonStyle.red, custom_id="fila_sair", emoji="❌")
     async def sair(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.user.id in self.fila:
             self.fila.remove(interaction.user.id)
-        await interaction.response.send_message(f"Você saiu da fila! ({len(self.fila)}/10)", ephemeral=True)
+        await interaction.response.send_message(f"Você saiu da fila! ({len(self.fila)}/{self.max_jogadores})", ephemeral=True)
 
-@bot.tree.command(name="painel_fila", description="Painel da fila normal")
+@bot.tree.command(name="painel_fila", description="Criar painel da fila normal")
+@app_commands.describe(preco="Preço da fila", modo="Modo da partida")
+@app_commands.choices(modo=[
+    app_commands.Choice(name="1v1", value="1v1"),
+    app_commands.Choice(name="2v2", value="2v2"),
+    app_commands.Choice(name="3v3", value="3v3"),
+    app_commands.Choice(name="4v4", value="4v4"),
+])
 @app_commands.checks.has_permissions(administrator=True)
-async def painel_fila(interaction: discord.Interaction):
-    embed = discord.Embed(title="🎮 Painel - Fila Normal", description="Clique para entrar na fila!", color=discord.Color.green())
-    await interaction.response.send_message(embed=embed, view=FilaNormalView())
+async def painel_fila(interaction: discord.Interaction, preco: int, modo: app_commands.Choice[str]):
+    max_jogadores = {"1v1": 2, "2v2": 4, "3v3": 6, "4v4": 8}[modo.value]
+    embed = discord.Embed(
+        title="🎮 PAINEL - FILA NORMAL",
+        description=f"**💰 Preço:** R$ {preco}\n**⚔️ Modo:** {modo.value}\n**👥 Vagas:** {max_jogadores}\n\nClique no botão para entrar!",
+        color=discord.Color.green()
+    )
+    await interaction.response.send_message(embed=embed, view=FilaNormalView(preco, modo.value, max_jogadores))
 
 
 @bot.tree.command(name="painel_ticket", description="(Admin) Criar painel de tickets de suporte")
