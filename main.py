@@ -381,7 +381,7 @@ if not mediador:
 
 ids = ids[:need]
 
-        invalidos = [u for u in ids if balance(u) < q["value"]]
+invalidos = [u for u in ids if balance(u) < q["value"]]
         if invalidos:
             for u in invalidos:
                 db.execute("DELETE FROM queue_players WHERE panel_id=? AND user_id=?", (pid, u))
