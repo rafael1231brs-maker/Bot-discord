@@ -582,18 +582,6 @@ async def cancelar(interaction: discord.Interaction, partida: int):
 
 
 # ================= COMANDOS: ADMIN =================
-@bot.tree.command(name="painel_fila", description="(Admin) Criar um painel de fila")
-@app_commands.default_permissions(administrator=True)
-@app_commands.choices(modo=[app_commands.Choice(name=k, value=k) for k in MODOS])
-async def painel_fila(interaction: discord.Interaction, valor: int, modo: app_commands.Choice[str]):
-    if valor <= 0:
-        return await interaction.response.send_message("❌ Valor inválido.", ephemeral=True)
-    cur = db.execute("INSERT INTO queues(value, size) VALUES(?,?)", (valor, MODOS[modo.value]))
-    db.commit()
-    pid = cur.lastrowid
-    await interaction.response.send_message(embed=build_panel_embed(pid, interaction.guild),
-                                            view=QueueView(pid))
-
 
 @bot.tree.command(name="painel_ticket", description="(Admin) Criar painel de tickets de suporte")
 @app_commands.default_permissions(administrator=True)
