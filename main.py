@@ -592,6 +592,10 @@ class FilaNormalView(discord.ui.View):
 
     @discord.ui.button(label="Entrar na Fila", style=discord.ButtonStyle.green, custom_id="fila_entrar", emoji="🎮")
     async def entrar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        lista = carregar_blacklist()
+        if interaction.user.id in lista:
+            await interaction.response.send_message("⛔ Você está na blacklist e não pode entrar na fila!", ephemeral=True)
+            return
         if interaction.user.id in self.fila:
             await interaction.response.send_message("Você já está na fila!", ephemeral=True)
             return
@@ -623,6 +627,52 @@ async def painel_fila(interaction: discord.Interaction, preco: int, modo: app_co
         color=discord.Color.green()
     )
     await interaction.response.send_message(embed=embed, view=FilaNormalView(preco, modo.value, max_jogadores))
+
+
+# ===== BLACKLIST =====
+BLACKLIST_FILE = "blacklist.json"
+
+def carregar_blacklist():
+    if not os.path.exists(BLACKLIST_FILE):
+        return []
+    with open(BLACKLIST_FILE, "r") as f:
+        return json.load(f)
+
+def salvar_blacklist(lista):
+    with open(BLACKLIST_FILE, "w") as f:
+        json.dump(lista, f)
+
+@bot.tree.command(name="blacklist_add", description="Adicionar jogador na blacklist")
+@app_commands.checks.has_permissions(administrator=True)
+async def blacklist_add(interaction: discord.Interaction, usuario: discord.Member):
+    lista = carregar_blacklist()
+    if usuario.id in lista:
+        await interaction.response.send_message(f"{usuario.mention} já está na blacklist!", ephemeral=True)
+        return
+    lista.append(usuario.id)
+    salvar_blacklist(lista)
+    await interaction.response.send_message(f"⛔ {usuario.mention} adicionado na blacklist!", ephemeral=True)
+
+@bot.tree.command(name="blacklist_remove", description="Remover jogador da blacklist")
+@app_commands.checks.has_permissions(administrator=True)
+async def blacklist_remove(interaction: discord.Interaction, usuario: discord.Member):
+    lista = carregar_blacklist()
+    if usuario.id in lista:
+        lista.remove(usuario.id)
+        salvar_blacklist(lista)
+        await interaction.response.send_message(f"✅ {usuario.mention} removido da blacklist!", ephemeral=True)
+    else:
+        await interaction.response.send_message(f"{usuario.mention} não está na blacklist.", ephemeral=True)
+
+@bot.tree.command(name="blacklist_ver", description="Ver quem está na blacklist")
+@app_commands.checks.has_permissions(administrator=True)
+async def blacklist_ver(interaction: discord.Interaction):
+    lista = carregar_blacklist()
+    if not lista:
+        await interaction.response.send_message("Blacklist vazia!", ephemeral=True)
+        return
+    texto = "\n".join([f"<@{uid}>" for uid in lista])
+    await interaction.response.send_message(f"⛔ **Blacklist:**\n{texto}", ephemeral=True)
 
 
 @bot.tree.command(name="painel_ticket", description="(Admin) Criar painel de tickets de suporte")
