@@ -395,11 +395,11 @@ cur = db.execute("INSERT INTO matches(creator, value, size, status) VALUES(?,?,?
                          (ids[0], q["value"], q["size"]))
 mid = cur.lastrowid
 
-await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
+        await interaction.response.edit_message(embed=build_panel_embed(pid, interaction.guild), view=self)
         ch = await abrir_canal_partida(interaction.guild, mid)
-        await interaction.followup.send(
-            f"🔥 **Partida #{mid} formada!** " + " ".join(f"<@{u}>" for u in ids) +
-            f"\n➡️ Vão para {ch.mention}")
+        await interaction.followup.send(f"Partida #{mid} criada! Vá para {ch.mention}")
+        await asyncio.sleep(1)
+        await self.atualizar_painel(interaction)
 
     async def leave(self, interaction: discord.Interaction):
         pid, uid = self.pid, interaction.user.id
