@@ -6,6 +6,12 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+# Guarda os convites
+convites_antes = {}
+
+# COLOCA O ID DO CANAL ONDE VAI APARECER O LOG
+CANAL_LOGS_CONVITE = 1574458624460455974 # <-- troca pelo ID do seu canal #logs
+
 ARQUIVO_PIX = "pix_config.json"
 
 def carregar_pix():
@@ -800,5 +806,43 @@ async def finalizar(interaction: discord.Interaction):
     await interaction.response.send_message("✅ Partida finalizada! Fechando ticket em 5 segundos...")
     await asyncio.sleep(5)
     await interaction.channel.delete()
+
+@bot.event
+async def on_ready():
+    for guild in bot.guilds:
+        convites_antes[guild.id] = await guild.invites()
+
+@bot.event
+async def on_invite_create(invite):
+    guild = invite.guild
+    convites_antes[guild.id] = await guild.invites()
+
+@bot.event
+async def on_invite_delete(invite):
+    guild = invite.guild
+    convites_antes[guild.id] = await guild.invites()
+
+@bot.event
+async def on_member_join(member):
+    guild = member.guild
+    convites_depois = await guild.invites()
+    convites_antigos = convites_antes.get(guild.id, [])
+
+    convidou = None
+    for convite_novo in convites_depois:
+        for convite_velho in convites_antigos:
+            if convite_novo.code == convite_velho.code:
+                if convite_novo.uses > convite_velho.uses:
+                    convidou = convite_novo.inviter
+                    break
+
+    convites_antes[guild.id] = convites_depois
+
+    canal = guild.get_channel(CANAL_LOGS_CONVITE)
+    if canal:
+        if convidou:
+            await canal.send(f"👋 **{member.mention}** entrou no servidor!\n📩 **Convidado por:** {convidou.mention} (`{convidou}`)")
+        else:
+            await canal.send(f"👋 **{member.mention}** entrou no servidor!\n📩 **Convidado por:** Não consegui identificar (link vanity / convite direto)")
 
 bot.run(TOKEN)
