@@ -386,7 +386,7 @@ if invalidos:
             for u in invalidos:
                 db.execute("DELETE FROM queue_players WHERE panel_id=? AND user_id=?", (pid, u))
             db.commit()
-            await interaction.response.edit_message(
+        
 
 class MatchView(discord.ui.View):
     """Apostado manual (/apostado) com escolha de time."""
@@ -396,11 +396,7 @@ class MatchView(discord.ui.View):
         self.mid = mid
         for label, team, style in (("Entrar Time A", "A", discord.ButtonStyle.primary),
                                    ("Entrar Time B", "B", discord.ButtonStyle.danger)):
-            b = discord.ui.Button(label=label, style=style, custom_id=f"ap:{mid}:{team}")
-            b.callback = self.make_join(team)
-            self.add_item(b)
-        sair = discord.ui.Button(label="Sair", style=discord.ButtonStyle.secondary,
-                                 custom_id=f"ap:{mid}:leave")
+            b = discord.ui.Button(label=label, style=style, custom_id=f"ap:{mid}:{team
         sair.callback = self.leave
         self.add_item(sair)
 
