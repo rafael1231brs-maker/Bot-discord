@@ -845,4 +845,68 @@ async def on_member_join(member):
         else:
             await canal.send(f"👋 **{member.mention}** entrou no servidor!\n📩 **Convidado por:** Não consegui identificar (link vanity / convite direto)")
 
+# --- SÓ A PARTE DOS LOGS, COLA NO SEU CÓDIGO ---
+
+LOGS = {
+    "ticket": "log-ticket",
+    "criadas": "log-criadas",
+    "filas": "log-filas",
+    "black": "log-black",
+    "confirmadas": "log-confirmadas",
+    "iniciadas": "log-iniciadas",
+    "recusada": "log-recusada",
+    "finalizadas": "logs-finalizadas",
+    "coins": "logs-conis",
+}
+
+async def send_log(guild, tipo, embed):
+    # Pega o canal salvo ou procura pelo nome
+    config = load_config()
+    guild_id = str(guild.id)
+    canal_id = config.get(guild_id, {}).get(tipo)
+    canal = guild.get_channel(canal_id) if canal_id else None
+    if not canal:
+        canal = discord.utils.get(guild.text_channels, name=LOGS.get(tipo, ""))
+    if canal:
+        await canal.send(embed=embed)
+
+@bot.tree.command(name="setup-logs", description="Configura os 9 logs de uma vez")
+async def setup_logs(interaction: discord.Interaction):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Só admin!", ephemeral=True)
+        return
+    await interaction.response.defer(ephemeral=True)
+    guild = interaction.guild
+    config = load_config()
+    config[str(guild.id)] = {}
+    msg = []
+    for tipo, nome in LOGS.items():
+        canal = discord.utils.get(guild.text_channels, name=nome)
+        if canal:
+            config[str(guild.id)][tipo] = canal.id
+            msg.append(f"✅ {tipo} → {canal.mention}")
+        else:
+            msg.append(f"❌ {tipo} → #{nome} não achado")
+    save_config(config)
+    await interaction.followup.send("\n".join(msg), ephemeral=True)
+
+@bot.tree.command(name="setlog", description="Troca o canal de um log")
+@app_commands.describe(tipo="Qual log", canal="Novo canal")
+@app_commands.choices(tipo=[
+    app_commands.Choice(name="Ticket", value="ticket"),
+    app_commands.Choice(name="Criadas", value="criadas"),
+    app_commands.Choice(name="Filas", value="filas"),
+    app_commands.Choice(name="Black", value="black"),
+    app_commands.Choice(name="Confirmadas", value="confirmadas"),
+    app_commands.Choice(name="Iniciadas", value="iniciadas"),
+    app_commands.Choice(name="Recusada", value="recusada"),
+    app_commands.Choice(name="Finalizadas", value="finalizadas"),
+    app_commands.Choice(name="Coins", value="coins"),
+])
+async def setlog(interaction: discord.Interaction, tipo: str, canal: discord.TextChannel):
+    config = load_config()
+    config.setdefault(str(interaction.guild.id), {})[tipo] = canal.id
+    save_config(config)
+    await interaction.response.send_message(f"✅ Log **{tipo}** agora vai para {canal.mention}", ephemeral=True)
+
 bot.run(TOKEN)
