@@ -909,4 +909,55 @@ async def setlog(interaction: discord.Interaction, tipo: str, canal: discord.Tex
     save_config(config)
     await interaction.response.send_message(f"✅ Log **{tipo}** agora vai para {canal.mention}", ephemeral=True)
 
+# Mapeamento: modo -> canal certo
+CANAIS_POR_MODO = {
+    "1v1": "1v1-emu",
+    "1v1-emu": "1v1-emu",
+    "2v2": "2v2-emu",
+    "4v4": "4v4-emu",
+    "x1": "1v1-emu",
+}
+
+# Preços só como nome da fila, sem cobrar nada
+PRECOS = [1, 3, 5, 10, 25, 30, 50, 75, 100]
+
+filas = {}
+
+def processar_comando(comando: str):
+    comando = comando.lower().strip()
+    partes = comando.split()
+
+    # Exemplo: !criar 1v1
+    if len(partes) == 2 and partes[0] == "!criar":
+        modo = partes[1]
+
+        if modo not in CANAIS_POR_MODO:
+            return f"Modo '{modo}' não existe. Modos: {list(CANAIS_POR_MODO.keys())}"
+
+        canal = CANAIS_POR_MODO[modo]
+
+        filas.clear()
+        for preco in PRECOS:
+            nome = f"{modo}-{preco}"
+            filas[nome] = {
+                "modo": modo,
+                "canal": canal,
+                "preco_nome": preco,
+            }
+
+        return f"Feito! 9 filas de {modo} criadas e mandadas pro canal #{canal}"
+
+    if comando == "!ver":
+        if not filas:
+            return "Nenhuma fila criada."
+        texto = ""
+        for nome, d in filas.items():
+            texto += f"{nome} -> modo {d['modo']} | canal #{d['canal']}\n"
+        return texto
+
+    return "Use: !criar 1v1  ou  !criar 2v2"
+
+print(processar_comando("!criar 1v1"))
+print(processar_comando("!ver"))
+
 bot.run(TOKEN)
