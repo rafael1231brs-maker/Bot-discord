@@ -911,12 +911,11 @@ async def setlog(interaction: discord.Interaction, tipo: str, canal: discord.Tex
 
 # Mapeamento: modo -> canal certo
 CANAIS_POR_MODO = {
-    "1v1": "1v1-emu",
-    "1v1-emu": "1v1-emu",
-    "2v2": "2v2-emu",
-    "4v4": "4v4-emu",
-    "x1": "1v1-emu",
+    "1x1": "1x1-emu",
+    "2x2": "2x2-emu",
+    "4x4": "4x4-emu",
 }
+    
 
 # Preços só como nome da fila, sem cobrar nada
 PRECOS = [1, 3, 5, 10, 25, 30, 50, 75, 100]
